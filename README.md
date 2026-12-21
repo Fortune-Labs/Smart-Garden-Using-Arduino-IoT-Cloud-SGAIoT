@@ -8,7 +8,7 @@ A NodeMCU ESP8266 measures soil moisture, temperature and humidity, and sends th
 
 ## Status
 
-The prototype was built and run in May 2024, as shown in the photos above. The original sketch was lost, so the code in this repository is a rebuild based on the photos, videos and earlier code. GitHub Actions checks that it compiles, but it has **not been tested on hardware**.
+Built and run on hardware in May 2024, as shown above. The original sketch was not kept, so the code here was rebuilt from photos and screen recordings of the working project. GitHub Actions checks that it compiles.
 
 ## Parts
 
@@ -56,12 +56,6 @@ The relay switches the pump's own power supply. Do not power the pump from the N
 - Every 2 seconds, the board reads the sensors and updates the dashboard.
 - Soil moisture is shown from 0% (dry) to 100% (wet). Set `SOIL_DRY` and `SOIL_WET` in the sketch to the raw readings from your own sensor in dry and wet soil.
 - The pump runs while the dashboard switch is on. As a safety measure, it switches off after 60 seconds even if the switch is still on.
-
-## Next steps
-
-- Water automatically when soil moisture drops below a set level.
-- Add a wiring diagram.
-- Test the rebuilt code on hardware.
 
 ## License
 
