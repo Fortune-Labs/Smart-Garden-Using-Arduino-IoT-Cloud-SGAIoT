@@ -1,65 +1,68 @@
-# Smart-Garden-Using-Arduino-IoT-Cloud (SGAIoTC)
+# Smart Garden with Arduino IoT Cloud
 
-Welcome to the Smart Garden project using Arduino IoT Cloud. This project aims to create an automated garden system that uses IoT technology to monitor and water plants based on soil moisture levels. The system can be managed and monitored remotely via the Arduino IoT Cloud platform.
+A NodeMCU ESP8266 measures soil moisture, temperature and humidity, and sends the readings to an Arduino IoT Cloud dashboard. A switch on the dashboard turns a small water pump on and off through a relay.
 
-## Table of Contents
-- [Introduction](#introduction)
-- [Components](#components)
-- [Circuit Diagram](#circuit-diagram)
-- [Setup Instructions](#setup-instructions)
-- [Arduino Code](#arduino-code)
-- [IoT Cloud Configuration](#iot-cloud-configuration)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
+![Prototype: soil moisture sensor in a potted plant, NodeMCU and DHT22 on a breadboard, relay and pump](docs/setup.jpg)
 
-## Introduction
+![Arduino IoT Cloud dashboard showing soil moisture, temperature and humidity](docs/dashboard.jpg)
 
-This project utilizes various sensors and modules to monitor soil moisture, control water pumps, and provide real-time updates through the Arduino IoT Cloud. By integrating these components, we create a smart system that ensures your plants are adequately watered based on real-time soil moisture readings.
+## Status
 
-## Components
+The prototype was built and run in May 2024, as shown in the photos above. The original sketch was lost, so the code in this repository is a rebuild based on the photos, videos and earlier code. GitHub Actions checks that it compiles, but it has **not been tested on hardware**.
 
-The following components are required for this project:
+## Parts
 
-- Male to Female Jumper Wire 40pcs/Row 20cm × 1
-- Full Size Solderless Breadboard × 1
-- LED – Colored Green 5mm × 5
-- 5v Single Channel Relay Module 10A (High Trigger) × 3
-- 9v Battery, PowerFul Cell, Extra Heavy Battery
-- Female to Female Jumper Wire 40pcs/Row 20 × 1
-- NodeMCU Lua Based ESP8266 ESP-12E DEVKIT cp2102 × 1
-- DC Water Pump 5V / Tube × 3
-- Capacitive Soil Moisture Sensor v1.2 × 2 or Arduino Soil Moisture Sensor × 2
-- DHT22 Temperature-Humidity Sensor × 2
-- Male to Male Jumper Wire 40pcs/Row 20cm × 1
+| Part | Quantity |
+| --- | ---: |
+| NodeMCU 1.0 (ESP8266, ESP-12E) | 1 |
+| Soil moisture sensor with analog output | 1 |
+| DHT22 temperature and humidity sensor | 1 |
+| 5 V single-channel relay module | 1 |
+| 5 V mini submersible water pump and tubing | 1 |
+| Breadboard and jumper wires | |
+| Separate power supply for the pump | 1 |
 
-## Circuit Diagram
+## Wiring
 
-![Circuit Diagram](path_to_circuit_diagram_image)
+| Component | NodeMCU pin |
+| --- | --- |
+| Soil sensor, analog output (AO) | A0 |
+| DHT22 data | D4 |
+| Relay input (IN) | D0 |
+| Sensors and relay, power | 3V3 or Vin, and GND |
 
-Ensure all connections are secure and according to the circuit diagram provided.
+The relay switches the pump's own power supply. Do not power the pump from the NodeMCU.
 
-## Setup Instructions
+## Set up
 
-1. **Connect the Hardware:**
-   - Follow the circuit diagram to connect all the components to the NodeMCU.
-   - Ensure the sensors and relays are connected properly to avoid any damage.
+1. Install the [Arduino IDE](https://www.arduino.cc/en/software) and add the ESP8266 boards package.
+2. Install these libraries from the Library Manager: ArduinoIoTCloud, Arduino_ConnectionHandler, DHT sensor library and Adafruit Unified Sensor.
+3. In [Arduino IoT Cloud](https://app.arduino.cc), add the NodeMCU as a third-party ESP8266 device and save its device ID and secret key.
+4. Create a Thing with these variables:
 
-2. **Install Arduino IDE:**
-   - Download and install the [Arduino IDE](https://www.arduino.cc/en/software).
-   - Install the ESP8266 board package through the Arduino Board Manager.
+   | Variable | Type | Permission |
+   | --- | --- | --- |
+   | `relay` | Boolean | Read and write |
+   | `soil_Moisture` | Integer | Read only |
+   | `temperature` | Floating point | Read only |
+   | `humidity` | Floating point | Read only |
 
-3. **Arduino Code:**
-   - Download or clone this repository.
-   - Open the `smart_garden_hardware_code.ino` file in Arduino IDE.
-   - Modify the Wi-Fi credentials and other necessary configurations in the code.
-   - Upload the code to the NodeMCU.
+5. Build a dashboard with a switch for `relay` and widgets for the other three.
+6. In `hardware-platform/smart_garden_hardware_code`, copy `arduino_secrets.h.example` to `arduino_secrets.h` and fill in your Wi-Fi name and password, device ID and secret key. This file is ignored by Git, so it is never committed.
+7. Select the board **NodeMCU 1.0 (ESP-12E Module)** and upload the sketch.
 
-4. **IoT Cloud Configuration:**
-   - Create an account on [Arduino IoT Cloud](https://create.arduino.cc/iot).
-   - Create a new Thing and add the necessary devices and variables.
-   - Link the variables to your NodeMCU device.
+## How it works
+
+- Every 2 seconds, the board reads the sensors and updates the dashboard.
+- Soil moisture is shown from 0% (dry) to 100% (wet). Set `SOIL_DRY` and `SOIL_WET` in the sketch to the raw readings from your own sensor in dry and wet soil.
+- The pump runs while the dashboard switch is on. As a safety measure, it switches off after 60 seconds even if the switch is still on.
+
+## Next steps
+
+- Water automatically when soil moisture drops below a set level.
+- Add a wiring diagram.
+- Test the rebuilt code on hardware.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
