@@ -1,0 +1,30 @@
+name: Compile
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the example secrets file
+        run: cp hardware-platform/smart_garden_hardware_code/arduino_secrets.h.example hardware-platform/smart_garden_hardware_code/arduino_secrets.h
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: esp8266:esp8266:nodemcuv2
+          platforms: |
+            - name: esp8266:esp8266
+              source-url: https://arduino.esp8266.com/stable/package_esp8266com_index.json
+          libraries: |
+            - name: ArduinoIoTCloud
+            - name: Arduino_ConnectionHandler
+            - name: DHT sensor library
+            - name: Adafruit Unified Sensor
+          sketch-paths: |
+            - hardware-platform/smart_garden_hardware_code
+          enable-warnings-report: true
